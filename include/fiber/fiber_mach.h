@@ -90,7 +90,7 @@
         void *lr;    /* r30 */                                                 \
         void *fp;    /* r29 */                                                 \
         void *r[10]; /* r19 - r28 */                                           \
-        double d[8]; /* d8 - d15 */
+        double d[8] /* d8 - d15 */
 
 #elif HU_ARCH_RISCV_P && HU_OS_POSIX_P
 #    define FIBER_TARGET_RISCV_ELF 1
