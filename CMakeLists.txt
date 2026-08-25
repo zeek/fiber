@@ -41,6 +41,7 @@ endif()
 
 set(cflags)
 set(priv_cflags)
+set(warn_suppress)
 set(defines)
 set(ldflags)
 set(asm_lang "ASM")
@@ -50,6 +51,23 @@ if(CMU_COMP_GNUC)
   if(FIBER_STANDALONE_PROJECT)
     list(APPEND cflags ${CMU_FLAGS_FP_IEEE})
   endif()
+endif()
+
+if(CMU_COMP_CLANG)
+  # applied after CMU_FLAGS_W4 (which enables -Weverything), warnings that do
+  # not apply to this code base:
+  list(
+    APPEND warn_suppress
+    # keep -Wno-* below working on clang versions that lack them
+    -Wno-unknown-warning-option
+    # we target C99, mixing declarations and code is intentional
+    -Wno-declaration-after-statement
+    # implementing fibers means doing raw pointer arithmetic on stacks
+    -Wno-unsafe-buffer-usage
+    # C++ compatibility warning triggered by hu_cxx_static_cast(), this
+    # translation unit is always compiled as C
+    -Wno-implicit-void-ptr-cast
+  )
 endif()
 
 if(FIBER_ASM_CHECK_ALIGNMENT)
@@ -133,7 +151,8 @@ if(FIBER_LTO)
 endif()
 
 target_compile_options(fiber PUBLIC ${cflags})
-target_compile_options(fiber PRIVATE ${priv_cflags} ${CMU_FLAGS_W4})
+target_compile_options(fiber PRIVATE ${priv_cflags} ${CMU_FLAGS_W4}
+                                     ${warn_suppress})
 
 if(ldflags)
   cmu_target_link_options(fiber PUBLIC ${ldflags})
